@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { baseUrl } from "../api/baseUrl";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth } from "../context/AuthContext";
+import { Alert } from "react-native";
 
 export default function useAuthControll() {
     const router = useRouter();
@@ -30,9 +31,7 @@ export default function useAuthControll() {
                     params: { email }
                 });
             } else {
-                import("react-native").then(({ Alert }) => {
-                    Alert.alert("Error", data?.message || "Something went wrong");
-                });
+                Alert.alert("Error", data?.message || "Something went wrong");
             }
             console.log(data);
         } catch (error) {
@@ -118,6 +117,7 @@ export default function useAuthControll() {
     const searchUser = async (username: string) => {
         try {
             setLoading(true);
+            console.log(`Searching user: ${username} at ${baseUrl}`);
             const token = await AsyncStorage.getItem("token");
             const response = await fetch(`${baseUrl}/users/search/find?username=${username}`, {
                 method: "GET",
@@ -126,9 +126,12 @@ export default function useAuthControll() {
                     "Authorization": `Bearer ${token}`
                 },
             });
-            return await response.json();
+            const data = await response.json();
+            console.log("Search result:", data);
+            return data;
         } catch (error) {
-            console.log(error);
+            console.error("Search error:", error);
+            return { success: false, message: "Network error. Please check your connection." };
         } finally {
             setLoading(false);
         }
@@ -136,6 +139,7 @@ export default function useAuthControll() {
 
     const sendFriendRequest = async (username: string) => {
         try {
+            console.log(`Sending friend request to: ${username}`);
             const token = await AsyncStorage.getItem("token");
             const response = await fetch(`${baseUrl}/friends/request`, {
                 method: "POST",
@@ -145,9 +149,12 @@ export default function useAuthControll() {
                 },
                 body: JSON.stringify({ receiver_username: username }),
             });
-            return await response.json();
+            const data = await response.json();
+            console.log("Friend request result:", data);
+            return data;
         } catch (error) {
-            console.log(error);
+            console.error("Friend request error:", error);
+            return { success: false, message: "Network error. Connection failed." };
         }
     };
 

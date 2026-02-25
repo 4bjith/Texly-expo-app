@@ -43,7 +43,7 @@ export default function Find() {
             setFoundUser(res.user);
         } else {
             setFoundUser(null);
-            Alert.alert("User not found", "No user matches this username.");
+            Alert.alert("Search failed", res?.message || "No user matches this username.");
         }
     };
 
